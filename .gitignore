@@ -1,0 +1,23 @@
+# Dart / Jaspr
+.dart_tool/
+build/
+.dartServer/
+.dart-tool/
+
+# Go
+*.exe
+*.test
+coverage.out
+
+# Env
+.env
+.env.*
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Backups
+*_backup_*/
+frontend_starter_backup_*/

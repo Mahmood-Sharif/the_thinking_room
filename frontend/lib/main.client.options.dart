@@ -6,7 +6,6 @@
 
 import 'package:jaspr/client.dart';
 
-import 'package:frontend/pages/about.dart' deferred as _about;
 import 'package:frontend/pages/home.dart' deferred as _home;
 
 /// Default [ClientOptions] for use with your Jaspr project.
@@ -27,7 +26,9 @@ import 'package:frontend/pages/home.dart' deferred as _home;
 /// ```
 ClientOptions get defaultClientOptions => ClientOptions(
   clients: {
-    'about': ClientLoader((p) => _about.About(), loader: _about.loadLibrary),
-    'home': ClientLoader((p) => _home.Home(), loader: _home.loadLibrary),
+    'home': ClientLoader(
+      (p) => _home.PostsExperience(),
+      loader: _home.loadLibrary,
+    ),
   },
 );

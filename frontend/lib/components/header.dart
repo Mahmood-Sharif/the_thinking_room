@@ -2,71 +2,91 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_router/jaspr_router.dart';
 
-import '../constants/theme.dart';
-
 class Header extends StatelessComponent {
   const Header({super.key});
 
   @override
   Component build(BuildContext context) {
-    var activePath = context.url;
+    final activePath = context.url;
+    final routes = [
+      (label: 'Notes', path: '/notes'),
+    ];
 
-    return header([
+    return header(classes: 'site-header', [
+      Link(
+        to: '/',
+        child: div(classes: 'brand', [
+          span(classes: 'brand-mark', [.text('TR')]),
+          span([.text('The Thinking Room')]),
+        ]),
+      ),
       nav([
-        for (var route in [
-          (label: 'Home', path: '/'),
-          (label: 'About', path: '/about'),
-        ])
-          div(classes: activePath == route.path ? 'active' : null, [
-            Link(to: route.path, child: .text(route.label)),
-          ]),
+        for (final route in routes)
+          Link(
+            to: route.path,
+            child: span(
+              classes: activePath.startsWith(route.path) ? 'active' : null,
+              [.text(route.label)],
+            ),
+          ),
       ]),
     ]);
   }
 
   @css
   static List<StyleRule> get styles => [
-    css('header', [
-      css('&').styles(
-        display: .flex,
-        padding: .all(1.em),
-        justifyContent: .center,
-      ),
-      css('nav', [
-        css('&').styles(
-          display: .flex,
-          height: 3.em,
-          radius: .all(.circular(10.px)), 
-          overflow: .clip,
-          justifyContent: .spaceBetween,
-          backgroundColor: primaryColor,
-        ),
-        css('a', [
+        css('.site-header', [
           css('&').styles(
             display: .flex,
-            height: 100.percent,
-            padding: .symmetric(horizontal: 2.em),
             alignItems: .center,
-            color: Colors.white,
-            fontWeight: .w700,
+            justifyContent: .spaceBetween,
+            gap: Gap(row: 24.px, column: 24.px),
+            padding: .symmetric(horizontal: 5.vw, vertical: 24.px),
+          ),
+          css('a').styles(
+            color: const Color('#201E1A'),
             textDecoration: TextDecoration(line: .none),
           ),
-          css('&:hover').styles(
-            backgroundColor: const Color('#0005'),
+          css('nav').styles(
+            display: .flex,
+            flexWrap: .wrap,
+            gap: Gap(row: 8.px, column: 8.px),
+            justifyContent: .end,
+          ),
+          css('nav span').styles(
+            display: .block,
+            padding: .symmetric(horizontal: 14.px, vertical: 9.px),
+            radius: .all(.circular(999.px)),
+            color: const Color('#6F6A5F'),
+            fontSize: 0.92.rem,
+          ),
+          css('nav span.active').styles(
+            backgroundColor: const Color('#201E1A'),
+            color: const Color('#FCFAF5'),
+          ),
+          css('nav span:hover').styles(
+            backgroundColor: const Color('#EFE7DA'),
+            color: const Color('#201E1A'),
+          ),
+          css('.brand').styles(
+            display: .flex,
+            alignItems: .center,
+            gap: Gap(row: 12.px, column: 12.px),
+            fontWeight: .w700,
+          ),
+          css('.brand-mark').styles(
+            display: .flex,
+            alignItems: .center,
+            justifyContent: .center,
+            width: 42.px,
+            height: 42.px,
+            border: .all(width: 1.px, color: const Color('#201E1A')),
+            radius: .all(.circular(50.percent)),
+            backgroundColor: const Color('#FCFAF5'),
+            color: const Color('#201E1A'),
+            fontSize: 0.78.rem,
           ),
         ]),
-        css('div.active', [
-          css('&').styles(position: .relative()),
-          css('&::before').styles(
-            content: '',
-            display: .block,
-            position: .absolute(bottom: 0.5.em, left: 20.px, right: 20.px),
-            height: 2.px,
-            radius: .circular(1.px),
-            backgroundColor: Colors.white,
-          ),
-        ])
-      ]),
-    ]),
-  ];
+      ];
 }
+
