@@ -49,7 +49,7 @@ class App extends StatelessComponent {
             justifyContent: .spaceBetween,
             margin: .symmetric(horizontal: 5.vw),
             padding: .symmetric(vertical: 32.px),
-            border: .only(top: .solid(width: 1.px, color: const Color('#DED6C8'))),
+            border: .only(top: BorderSide.solid(width: 1.px, color: const Color('#DED6C8'))),
             color: const Color('#6F6A5F'),
           ),
         ]),

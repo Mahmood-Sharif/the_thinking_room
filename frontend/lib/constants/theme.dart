@@ -32,6 +32,9 @@ List<StyleRule> get styles => [
       css('a').styles(
         color: const Color('#201E1A'),
       ),
+      css('a:hover').styles(
+        color: const Color('#A14D2E'),
+      ),
       css('.band, .page, .article-page').styles(
         margin: .symmetric(horizontal: 5.vw),
       ),
@@ -90,6 +93,11 @@ List<StyleRule> get styles => [
       css('.button.secondary').styles(
         backgroundColor: const Color('#FCFAF5'),
       ),
+      css('.button:hover').styles(
+        backgroundColor: const Color('#A14D2E'),
+        border: .all(width: 1.px, color: const Color('#A14D2E')),
+        color: const Color('#FCFAF5'),
+      ),
       css('.editorial-panel').styles(
         display: .flex,
         alignItems: .center,
@@ -105,6 +113,9 @@ List<StyleRule> get styles => [
         padding: .all(32.px),
         backgroundColor: const Color('#FCFAF5'),
         border: .all(width: 1.px, color: const Color('#DED6C8')),
+      ),
+      css('.paper:hover').styles(
+        border: .all(width: 1.px, color: const Color('#A14D2E')),
       ),
       css('.paper-kicker').styles(
         color: const Color('#A14D2E'),
@@ -136,7 +147,7 @@ List<StyleRule> get styles => [
         color: const Color('#7C7467'),
         fontSize: 0.86.rem,
       ),
-      css('.feature-row').styles(
+      css('.feature-row, .insight-strip').styles(
         display: .flex,
         flexWrap: .wrap,
         gap: Gap(row: 1.px, column: 1.px),
@@ -189,6 +200,12 @@ List<StyleRule> get styles => [
         flexWrap: .wrap,
         gap: Gap(row: 18.px, column: 18.px),
       ),
+      css('.archive-grid').styles(
+        display: .flex,
+        flexWrap: .wrap,
+        gap: Gap(row: 18.px, column: 18.px),
+        padding: .only(bottom: 72.px),
+      ),
       css('.note-card').styles(
         display: .flex,
         flexDirection: .column,
@@ -197,6 +214,10 @@ List<StyleRule> get styles => [
         padding: .all(26.px),
         backgroundColor: const Color('#FCFAF5'),
         border: .all(width: 1.px, color: const Color('#D7CDBE')),
+      ),
+      css('.note-card:hover').styles(
+        border: .all(width: 1.px, color: const Color('#A14D2E')),
+        backgroundColor: const Color('#FFFDF8'),
       ),
       css('.note-card h3').styles(
         margin: .symmetric(vertical: 16.px),
@@ -246,13 +267,18 @@ List<StyleRule> get styles => [
         gap: Gap(row: 8.px, column: 8.px),
         margin: .only(top: 18.px),
       ),
-      css('.chip').styles(
+      css('.badge').styles(
         display: .inlineBlock,
         padding: .symmetric(horizontal: 10.px, vertical: 6.px),
         radius: .all(.circular(999.px)),
         backgroundColor: const Color('#ECE3D6'),
         color: const Color('#5A554B'),
         fontSize: 0.78.rem,
+      ),
+      css('.category-badge').styles(
+        margin: .only(bottom: 18.px),
+        backgroundColor: const Color('#201E1A'),
+        color: const Color('#FCFAF5'),
       ),
       css('.page').styles(
         padding: .symmetric(vertical: 34.px),
@@ -311,7 +337,7 @@ List<StyleRule> get styles => [
       css('.article-page').styles(
         padding: .symmetric(vertical: 58.px),
       ),
-      css('article').styles(
+      css('.article-shell').styles(
         maxWidth: 780.px,
       ),
       css('.article-page h1').styles(
@@ -329,6 +355,29 @@ List<StyleRule> get styles => [
         color: const Color('#322F29'),
         fontSize: 1.08.rem,
         lineHeight: 1.9.em,
+      ),
+      css('.back-link').styles(
+        display: .inlineBlock,
+        margin: .only(bottom: 28.px),
+        color: const Color('#A14D2E'),
+        fontWeight: .w700,
+        textDecoration: TextDecoration(line: .none),
+      ),
+      css('.takeaway-box').styles(
+        margin: .symmetric(vertical: 42.px),
+        padding: .all(28.px),
+        backgroundColor: const Color('#ECE3D6'),
+        border: .all(width: 1.px, color: const Color('#D7CDBE')),
+      ),
+      css('.takeaway-box h2').styles(
+        fontSize: 1.55.rem,
+        lineHeight: 1.45.em,
+      ),
+      css('.related-section').styles(
+        padding: .symmetric(vertical: 52.px),
+      ),
+      css('.notes-grid.compact .note-card').styles(
+        minHeight: 250.px,
       ),
       css('.state-page').styles(
         display: .flex,

@@ -5,7 +5,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_router/jaspr_router.dart';
 
-const apiBaseUrl = 'http://localhost:8080';
+const apiBaseUrl = 'http://localhost:8081';
 const phaseOneSlugs = [
   'what-45-signups-taught-us-about-trust',
   'we-explained-the-product-wrong',
@@ -25,6 +25,9 @@ class Post {
     required this.readTimeMinutes,
     required this.publishedAt,
     required this.content,
+    required this.takeaway,
+    required this.tags,
+    required this.featured,
   });
 
   final int id;
@@ -38,6 +41,9 @@ class Post {
   final int readTimeMinutes;
   final String publishedAt;
   final String content;
+  final String takeaway;
+  final List<String> tags;
+  final bool featured;
 
   factory Post.fromJson(Map<String, dynamic> json) {
     return Post(
@@ -52,6 +58,11 @@ class Post {
       readTimeMinutes: json['readTimeMinutes'] as int,
       publishedAt: _formatDate(json['publishedAt'] as String),
       content: json['content'] as String,
+      takeaway: json['takeaway'] as String? ?? '',
+      tags: [
+        for (final tag in json['tags'] as List<dynamic>? ?? const []) tag as String,
+      ],
+      featured: json['featured'] as bool? ?? false,
     );
   }
 }
@@ -107,8 +118,10 @@ class PostsExperienceState extends State<PostsExperience> {
       if (isPostRoute) {
         final slug = context.url.split('/').where((part) => part.isNotEmpty).last;
         final loadedPost = await fetchPost(slug);
+        final loadedPosts = await fetchPosts();
         setState(() {
           post = loadedPost;
+          posts = loadedPosts;
           isLoading = false;
         });
         return;
@@ -123,7 +136,7 @@ class PostsExperienceState extends State<PostsExperience> {
       setState(() {
         error = isPostRoute
             ? 'This note could not be loaded from the backend API.'
-            : 'Could not reach the writing room API. Make sure the Go backend is running on port 8080.';
+            : 'Could not reach the writing room API. Make sure the Go backend is running on port 8081.';
         isLoading = false;
       });
     }
@@ -141,7 +154,12 @@ class PostsExperienceState extends State<PostsExperience> {
       );
     }
     if (error != null) return ErrorPage(message: error!);
-    if (isPostRoute) return PostDetail(post: post!);
+    if (isPostRoute) {
+      return PostDetail(
+        post: post!,
+        relatedPosts: posts.where((item) => item.slug != post!.slug).toList(),
+      );
+    }
     if (isArchiveRoute) return NotesArchive(posts: posts);
     return HomeView(posts: posts);
   }
@@ -197,32 +215,45 @@ class HomeView extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
-    final featured = posts.first;
+    if (posts.isEmpty) {
+      return const EmptyState(
+        title: 'No founder notes yet',
+        message: 'Once the API returns posts, the homepage will turn them into the public thinking archive.',
+      );
+    }
+
+    final featured = posts.firstWhere((post) => post.featured, orElse: () => posts.first);
+    final latest = posts.where((post) => post.slug != featured.slug).toList();
 
     return main_([
       section(classes: 'hero band', [
         div(classes: 'hero-copy', [
-          p(classes: 'eyebrow', [.text('Founder journal / public brain')]),
+          p(classes: 'eyebrow', [.text('Founder journal from Bahrain')]),
           h1([.text('The Thinking Room')]),
           p(classes: 'hero-text', [
             .text(
-              'A premium archive for founder notes, hard-earned lessons, product thinking, and the private logic behind building in public.',
+              'A serious public archive for the lessons, mistakes, and market notes behind building Jareb and learning what trust really asks from a founder.',
             ),
           ]),
           div(classes: 'hero-actions', [
             Link(to: '/notes', child: span(classes: 'button primary', [.text('Read the notes')])),
-            a(href: '$apiBaseUrl/health', [span(classes: 'button secondary', [.text('Check API')])]),
+            Link(to: '/notes/${featured.slug}', child: span(classes: 'button secondary', [.text('Start with trust')])),
           ]),
         ]),
         FeaturedNote(post: featured),
       ]),
+      section(classes: 'band insight-strip', [
+        Stat(label: 'Public notes', value: '${posts.length}'),
+        const Stat(label: 'Current focus', value: 'Trust'),
+        const Stat(label: 'Builder context', value: 'Bahrain'),
+      ]),
       section(classes: 'band latest-section', [
         div(classes: 'section-heading', [
           p(classes: 'eyebrow', [.text('Latest notes')]),
-          h2([.text('Signals worth preserving')]),
+          h2([.text('Signals worth preserving before they get polished away')]),
         ]),
         div(classes: 'notes-grid', [
-          for (final post in posts) PostCard(post: post),
+          for (final post in [featured, ...latest]) PostCard(post: post),
         ]),
       ]),
       TimelinePreview(),
@@ -237,44 +268,66 @@ class NotesArchive extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    if (posts.isEmpty) {
+      return const EmptyState(
+        title: 'The archive is still empty',
+        message: 'The Go API responded, but it did not return any notes yet.',
+      );
+    }
+
     return main_(classes: 'page', [
       PageHeader(
         eyebrow: 'Archive',
-        title: 'Founder notes',
+        title: 'Founder notes from the workbench',
         text:
-            'Raw thoughts, lessons, mistakes, marketing notes, and practical observations fetched from the Go API.',
+            'Raw thoughts, lessons, mistakes, marketing notes, and practical observations from building, selling, and learning in public.',
       ),
-      section(classes: 'archive-list', [
-        for (final post in posts) PostPreview(post: post),
+      section(classes: 'archive-grid', [
+        for (final post in posts) PostCard(post: post),
       ]),
     ]);
   }
 }
 
 class PostDetail extends StatelessComponent {
-  const PostDetail({required this.post, super.key});
+  const PostDetail({required this.post, required this.relatedPosts, super.key});
 
   final Post post;
+  final List<Post> relatedPosts;
 
   @override
   Component build(BuildContext context) {
     final paragraphs = post.content.split('\n\n');
 
     return main_(classes: 'article-page', [
-      article([
+      Link(to: '/notes', child: span(classes: 'back-link', [.text('Back to notes')])),
+      article(classes: 'article-shell', [
+        span(classes: 'badge category-badge', [.text(post.category)]),
         div(classes: 'article-meta', [
-          span([.text(post.category)]),
+          span([.text(post.mood)]),
+          span([.text(post.stage)]),
           span([.text('${post.readTimeMinutes} min read')]),
           span([.text(post.publishedAt)]),
         ]),
         h1([.text(post.title)]),
         p(classes: 'subtitle', [.text(post.subtitle)]),
-        div(classes: 'article-chips', [
-          Chip(label: post.mood),
-          Chip(label: post.stage),
-        ]),
+        TagRow(tags: post.tags),
         for (final paragraph in paragraphs) p([.text(paragraph)]),
+        section(classes: 'takeaway-box', [
+          p(classes: 'eyebrow', [.text('Key takeaway')]),
+          h2([.text(post.takeaway)]),
+        ]),
       ]),
+      if (relatedPosts.isNotEmpty)
+        section(classes: 'related-section', [
+          div(classes: 'section-heading', [
+            p(classes: 'eyebrow', [.text('Related notes')]),
+            h2([.text('Keep following the thread')]),
+          ]),
+          div(classes: 'notes-grid compact', [
+            for (final item in relatedPosts) PostCard(post: item),
+          ]),
+        ]),
     ]);
   }
 }
@@ -293,8 +346,10 @@ class FeaturedNote extends StatelessComponent {
         p([.text(post.excerpt)]),
         div(classes: 'paper-meta', [
           span([.text(post.category)]),
+          span([.text(post.mood)]),
           span([.text('${post.readTimeMinutes} min read')]),
         ]),
+        TagRow(tags: post.tags),
         Link(to: '/notes/${post.slug}', child: span([.text('Open note')])),
       ]),
     ]);
@@ -302,6 +357,8 @@ class FeaturedNote extends StatelessComponent {
 }
 
 class TimelinePreview extends StatelessComponent {
+  const TimelinePreview({super.key});
+
   @override
   Component build(BuildContext context) {
     final events = [
@@ -358,16 +415,15 @@ class PostCard extends StatelessComponent {
     return article(classes: 'note-card', [
       div(classes: 'post-meta', [
         span([.text(post.category)]),
+        span([.text(post.mood)]),
+        span([.text(post.stage)]),
         span([.text(post.publishedAt)]),
       ]),
       h3([
         Link(to: '/notes/${post.slug}', child: span([.text(post.title)])),
       ]),
       p([.text(post.excerpt)]),
-      div(classes: 'article-chips', [
-        Chip(label: post.mood),
-        Chip(label: post.stage),
-      ]),
+      TagRow(tags: post.tags),
     ]);
   }
 }
@@ -434,6 +490,52 @@ class Chip extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
-    return span(classes: 'chip', [.text(label)]);
+    return span(classes: 'badge', [.text(label)]);
+  }
+}
+
+class TagRow extends StatelessComponent {
+  const TagRow({required this.tags, super.key});
+
+  final List<String> tags;
+
+  @override
+  Component build(BuildContext context) {
+    return div(classes: 'tag-row', [
+      for (final tag in tags) Chip(label: tag),
+    ]);
+  }
+}
+
+class Stat extends StatelessComponent {
+  const Stat({required this.label, required this.value, super.key});
+
+  final String label;
+  final String value;
+
+  @override
+  Component build(BuildContext context) {
+    return div(classes: 'stat', [
+      strong([.text(value)]),
+      span([.text(label)]),
+    ]);
+  }
+}
+
+class EmptyState extends StatelessComponent {
+  const EmptyState({required this.title, required this.message, super.key});
+
+  final String title;
+  final String message;
+
+  @override
+  Component build(BuildContext context) {
+    return main_(classes: 'state-page', [
+      div(classes: 'state-card', [
+        p(classes: 'eyebrow', [.text('Empty')]),
+        h1([.text(title)]),
+        p([.text(message)]),
+      ]),
+    ]);
   }
 }

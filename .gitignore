@@ -1,13 +1,16 @@
-# Dart / Jaspr
+# Dart package caches accidentally created locally
+Pub/
+frontend/Pub/
+**/Pub/Cache/
+**/.pub-cache/
+
+# Dart / Jaspr generated
 .dart_tool/
-build/
 .dartServer/
 .dart-tool/
-
-# Go
-*.exe
-*.test
-coverage.out
+build/
+frontend/.dart_tool/
+frontend/build/
 
 # Env
 .env
@@ -21,3 +24,9 @@ coverage.out
 # Backups
 *_backup_*/
 frontend_starter_backup_*/
+frontend_phase_one_two/
+
+# Go
+*.exe
+*.test
+coverage.out
